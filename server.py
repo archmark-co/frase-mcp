@@ -8,7 +8,7 @@ from mcp.server.fastmcp import FastMCP
 FRASE_API_BASE = "https://api.frase.io/api/v1"
 FRASE_API_KEY = os.environ.get("FRASE_API_KEY", "")
 
-mcp = FastMCP("frase_mcp", port=int(os.environ.get("PORT", 8000)))
+mcp = FastMCP("frase_mcp", host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
 
 
 def get_headers() -> dict:
