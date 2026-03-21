@@ -8,7 +8,7 @@ from mcp.server.fastmcp import FastMCP
 FRASE_API_BASE = "https://api.frase.io/api/v1"
 FRASE_API_KEY = os.environ.get("FRASE_API_KEY", "")
 
-mcp = FastMCP("frase_mcp")
+mcp = FastMCP("frase_mcp", port=int(os.environ.get("PORT", 8000)))
 
 
 def get_headers() -> dict:
@@ -272,4 +272,4 @@ async def frase_get_documents_by_user(params: GetDocumentsByUserInput) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http", port=int(os.environ.get("PORT", 8000)))
+    mcp.run(transport="streamable-http")
