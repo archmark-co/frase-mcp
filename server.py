@@ -272,4 +272,4 @@ async def frase_get_documents_by_user(params: GetDocumentsByUserInput) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="sse")
+    mcp.run(transport="streamable-http")
