@@ -107,20 +107,21 @@ async def frase_process_serp(params: ProcessSerpInput) -> str:
             response.raise_for_status()
             data = response.json()
 
+        items = data.get("items") or []
         result = {
             "query": params.query,
-            "aggregate_metrics": data.get("aggregate_metrics", {}),
-            "cluster_info": data.get("cluster_info", []),
-            "item_count": len(data.get("items", [])),
+            "aggregate_metrics": data.get("aggregate_metrics") or {},
+            "cluster_info": data.get("cluster_info") or [],
+            "item_count": len(items),
             "items": [
                 {
                     "url": item.get("url"),
                     "title": item.get("title"),
                     "word_count": item.get("word_count"),
-                    "entities": item.get("entities", [])[:15],
-                    "questions": item.get("questions", [])[:5],
+                    "entities": (item.get("entities") or [])[:15],
+                    "questions": (item.get("questions") or [])[:5],
                 }
-                for item in data.get("items", [])
+                for item in items
             ],
         }
         if params.user_url and "user_url_metrics" in data:
