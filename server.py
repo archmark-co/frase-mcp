@@ -3,12 +3,12 @@ import json
 import httpx
 from typing import Optional
 from pydantic import BaseModel, Field, ConfigDict
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 FRASE_API_BASE = "https://api.frase.io/api/v1"
 FRASE_API_KEY = os.environ.get("FRASE_API_KEY", "")
 
-mcp = FastMCP("frase_mcp", host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), stateless_http=True)
+mcp = MCPServer("frase_mcp")
 
 
 def get_headers() -> dict:
@@ -273,4 +273,9 @@ async def frase_get_documents_by_user(params: GetDocumentsByUserInput) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    mcp.run(
+        transport="streamable-http",
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 8000)),
+        stateless_http=True,
+    )
