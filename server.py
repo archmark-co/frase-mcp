@@ -1,5 +1,6 @@
 import os
 import json
+import re
 import httpx
 from typing import Optional
 from pydantic import BaseModel, Field, ConfigDict
@@ -8,7 +9,11 @@ from mcp.server.mcpserver import MCPServer
 FRASE_API_BASE = "https://api.frase.io/api/v1"
 FRASE_API_KEY = os.environ.get("FRASE_API_KEY", "")
 
-mcp = MCPServer("frase_mcp")
+# Secret that forms part of the server's URL. Anyone with the full URL can use the server.
+MCP_URL_SECRET = os.environ.get("MCP_URL_SECRET", "").strip()
+
+# WARNING keeps request paths, which contain the secret, out of the access logs.
+mcp = MCPServer("frase_mcp", log_level="WARNING")
 
 
 def get_headers() -> dict:
@@ -273,9 +278,14 @@ async def frase_get_documents_by_user(params: GetDocumentsByUserInput) -> str:
 
 
 if __name__ == "__main__":
+    if not re.fullmatch(r"[A-Za-z0-9_-]{32,}", MCP_URL_SECRET):
+        raise SystemExit(
+            "MCP_URL_SECRET must be set to at least 32 letters, numbers, hyphens or underscores."
+        )
     mcp.run(
         transport="streamable-http",
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 8000)),
         stateless_http=True,
+        streamable_http_path=f"/{MCP_URL_SECRET}/mcp",
     )
